@@ -1,0 +1,15 @@
+# Lyrics are copyrighted: the dataset is for course use only and must never be committed.
+data/
+kaggle.json
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Frontend
+node_modules/
+frontend/dist/
