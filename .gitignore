@@ -3,6 +3,7 @@ data/
 kaggle.json
 .env
 
+
 # Python
 __pycache__/
 *.pyc

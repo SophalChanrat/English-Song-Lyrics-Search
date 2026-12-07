@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+/* <mark> comes from the API as raw HTML, so it is styled here instead of with classes. */
+mark { background: #ffe58a; color: inherit; }

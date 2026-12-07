@@ -13,13 +13,11 @@ Python. We compare them with MRR and Success@10 on about 30 test queries.
 
 | Member | Main area |
 |---|---|
-| Sophal Chanrat | Coordination, repository, React search page, report and slides |
-| Te Chhenghab | Data collection, TF-IDF / BM25 / phrase ranking |
+| Sophal Chanrat | Coordination, repository, React search page, TF-IDF ranking, report and slides |
+| Te Chhenghab | Data collection, BM25 ranking |
 | Sithav Seavthean | Data cleaning, snippets and highlighting, React song page |
-| Kuy Poly | Text processing, inverted index, spelling correction, API endpoints |
-| Seng Darong | FastAPI setup, Boolean retrieval, search engine, evaluation |
-
-Task-level ownership is in [BACKLOG.md](BACKLOG.md).
+| Kuy Poly | Text processing, inverted index, search engine and API endpoints |
+| Seng Darong | FastAPI setup, Boolean retrieval, evaluation |
 
 ## Stack
 
@@ -37,14 +35,14 @@ frontend/   React app (search page and song page)
 ## Setup
 
 - Backend: added by task S-02.
-- Frontend: added by task S-03.
+- Frontend: `cd frontend`, `npm install`, `npm run dev` → http://localhost:5173 (`/api` is proxied to `127.0.0.1:8000`).
 
 The lyrics are copyrighted. `data/` is in `.gitignore`: use the dataset for this course only and
 never commit or publish it.
 
 ## Workflow
 
-1. Pick your task in [BACKLOG.md](BACKLOG.md) and set it to `In progress`.
+1. Pick your task from the team backlog and set it to `In progress`.
 2. Create a branch: `git checkout -b feat/<ID>-short-name` (for example `feat/TX-01-tokenizer`).
 3. Commit, push, and open a pull request into `main`.
 4. Your assigned reviewer approves; tests must pass.
