@@ -7,6 +7,8 @@ const METHODS = [
   ['tfidf', 'TF-IDF'],
   ['boolean', 'Boolean'],
 ]
+const EXAMPLES = ['rain on my window', 'leaving home tonight', 'dancing in the dark']
+const GENRE_NAMES = { pop: 'Pop', rap: 'Hip-hop', rock: 'Rock', rb: 'R&B', country: 'Country', misc: 'Other' }
 
 export default function SearchPage() {
   // Search state lives in the URL so "back" from a song page restores the results.
@@ -34,64 +36,109 @@ export default function SearchPage() {
   }, [q, method, page])
 
   const go = (changes) => setParams({ q, method, page: 1, ...changes })
+  const turnPage = (p) => { go({ page: p }); scrollTo(0, 0) }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6 text-gray-900">
-      <h1 className="mb-4 text-2xl font-bold">English Song Lyrics Search</h1>
-      <form
-        className="flex flex-wrap gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (input.trim()) go({ q: input.trim() })
-        }}
-      >
-        <input
-          type="search"
-          className="min-w-64 flex-1 rounded-md border border-gray-300 px-3 py-2"
-          aria-label="Lyrics, title or artist"
-          placeholder="Type a line you remember…"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-        />
-        <select className="rounded-md border border-gray-300 bg-white px-3 py-2" aria-label="Ranking method" value={method} onChange={(e) => go({ method: e.target.value })}>
-          {METHODS.map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
-        <button type="submit" className="rounded-md bg-gray-900 px-4 py-2 text-white">Search</button>
-      </form>
+    <div className="page">
+      <header className="top">
+        <Link className="brand" to="/">Lyric<span>Finder</span></Link>
+      </header>
 
-      {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
-      {q && !data && !error && <p className="mt-4 text-gray-500">Searching…</p>}
+      <main>
+        {!q && (
+          <div className="hero">
+            <h1>Which song was that?</h1>
+            <p>Type the line you remember. A missing word or a typo is fine. An artist name or a topic works too.</p>
+          </div>
+        )}
 
-      {data && (
-        <>
-          <p className="mt-4 text-sm text-gray-500">
-            {data.total} results in {data.took_ms} ms ({METHODS.find(([v]) => v === data.method)?.[1] ?? data.method})
-          </p>
-          <ol className="mt-2 space-y-3">
+        <form
+          className="searchbar"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (input.trim()) go({ q: input.trim() })
+          }}
+        >
+          <input
+            type="search"
+            autoComplete="off"
+            autoFocus
+            aria-label="Lyrics, title or artist"
+            placeholder="a line you remember…"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          <button type="submit">Find the song</button>
+        </form>
+
+        {!q && (
+          <div className="examples">
+            Try{' '}
+            {EXAMPLES.map((text) => (
+              <button key={text} type="button" onClick={() => go({ q: text })}>{text}</button>
+            ))}
+          </div>
+        )}
+
+        {q && (
+          <div className="controls">
+            <span className="methods" role="group" aria-label="Ranking method">
+              {METHODS.map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={value === method} onClick={() => go({ method: value })}>
+                  {label}
+                </button>
+              ))}
+            </span>
+          </div>
+        )}
+
+        <p className="status" aria-live="polite">
+          {error && <span role="alert">{error}</span>}
+          {q && !data && !error && 'Searching…'}
+          {data && <><strong>{data.total.toLocaleString()}</strong> {data.total === 1 ? 'song' : 'songs'} in {data.took_ms} ms</>}
+        </p>
+
+        {data && (
+          <ol className="results">
+            {data.total === 0 && (
+              <li className="empty">
+                <h2>No song matches “{q}”</h2>
+                <p>
+                  {method === 'boolean'
+                    ? 'Boolean search needs every word to be in the song. Try fewer words, or switch to BM25.'
+                    : 'Check the spelling or use fewer words.'}
+                </p>
+              </li>
+            )}
             {data.results.map((r) => (
-              <li key={r.id} className="rounded-lg border border-gray-200 bg-white px-4 py-3">
-                <Link to={`/song/${r.id}?q=${encodeURIComponent(q)}`} className="text-lg font-semibold text-blue-700 hover:underline">
-                  {r.rank}. {r.title}
+              <li key={r.id}>
+                <Link className="card" to={`/song/${r.id}?q=${encodeURIComponent(q)}`}>
+                  <span className="rank">{r.rank}</span>
+                  <span>
+                    {/* The backend escapes lyrics and adds only <mark> tags (contract 1.4). */}
+                    <p className="snippet" dangerouslySetInnerHTML={{ __html: r.snippet }} />
+                    <span className="title">{r.title}</span> <span className="artist">by {r.artist}</span>
+                    <span className="meta">
+                      <span>{r.year}</span>
+                      <span className="genre">{GENRE_NAMES[r.tag] ?? r.tag}</span>
+                      <span>score {r.score}</span>
+                    </span>
+                  </span>
                 </Link>
-                <div className="text-sm text-gray-500">
-                  {r.artist} · {r.year} · {r.tag} · score {r.score}
-                </div>
-                {/* The backend escapes lyrics and adds only <mark> tags (contract 1.4). */}
-                <p className="mt-2" dangerouslySetInnerHTML={{ __html: r.snippet }} />
               </li>
             ))}
           </ol>
-          {data.pages > 1 && (
-            <nav className="mt-4 flex items-center justify-center gap-3" aria-label="Pages">
-              <button className="rounded-md border border-gray-300 bg-white px-3 py-2 disabled:opacity-40" disabled={page <= 1} onClick={() => go({ page: page - 1 })}>← Previous</button>
-              <span>Page {data.page} of {data.pages}</span>
-              <button className="rounded-md border border-gray-300 bg-white px-3 py-2 disabled:opacity-40" disabled={page >= data.pages} onClick={() => go({ page: page + 1 })}>Next →</button>
-            </nav>
-          )}
-        </>
-      )}
-    </main>
+        )}
+
+        {data?.pages > 1 && (
+          <nav className="pager" aria-label="Result pages">
+            <button type="button" disabled={page <= 1} onClick={() => turnPage(page - 1)}>Previous</button>
+            <span>Page {data.page} of {data.pages}</span>
+            <button type="button" disabled={page >= data.pages} onClick={() => turnPage(page + 1)}>Next</button>
+          </nav>
+        )}
+      </main>
+    </div>
   )
 }

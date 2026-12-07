@@ -1,4 +1,166 @@
 @import "tailwindcss";
 
+/* Design ported from Project/static/style.css. These rules are unlayered, so they win over Tailwind's preflight. */
+
+:root {
+  --paper: #efedf6;
+  --sheet: #faf9fd;
+  --ink: #1a1533;
+  --soft: #625c80;
+  --line: #d3cee3;
+  --pink: #c8175f;
+  --marker: #ffe45c;
+  --display: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  --lyric: "Literata", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+
+.page { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+
+/* ---------- top bar ---------- */
+
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; }
+.brand { font-weight: 800; font-size: 1.125rem; letter-spacing: -0.01em; text-decoration: none; }
+.brand span { color: var(--pink); }
+
+/* ---------- search ---------- */
+
+.hero h1 {
+  font-size: clamp(2.5rem, 8vw, 5.25rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  margin: 3rem 0 1rem;
+  max-width: 11ch;
+}
+.hero p { font-size: 1.125rem; color: var(--soft); margin: 0 0 2rem; max-width: 34rem; }
+
+.searchbar { display: flex; gap: 0.5rem; max-width: 46rem; }
+.searchbar input {
+  flex: 1; min-width: 0;
+  font: 500 1.25rem var(--lyric);
+  padding: 0.9rem 1.1rem;
+  border: 2px solid var(--ink); border-radius: 0.5rem;
+  background: var(--sheet); color: var(--ink);
+}
+.searchbar input::placeholder { color: #9a95b3; font-style: italic; }
+.searchbar button {
+  font: 700 1.0625rem var(--display);
+  padding: 0 1.5rem;
+  border: 2px solid var(--ink); border-radius: 0.5rem;
+  background: var(--ink); color: var(--sheet); cursor: pointer;
+}
+.searchbar button:hover { background: var(--pink); border-color: var(--pink); }
+
+.examples { margin-top: 1.25rem; color: var(--soft); font-size: 0.9375rem; }
+.examples button {
+  font: italic 1rem var(--lyric); color: var(--ink);
+  background: none; border: 0; border-bottom: 1px solid var(--line);
+  padding: 0; margin: 0 0.75rem 0.5rem 0; cursor: pointer;
+}
+.examples button:hover { border-color: var(--pink); color: var(--pink); }
+
+.controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem;
+  margin-top: 1.25rem; font-size: 0.9375rem; color: var(--soft);
+}
+
+.methods { display: inline-flex; border: 1px solid var(--ink); border-radius: 0.375rem; overflow: hidden; }
+.methods button {
+  font: 600 0.9375rem var(--display); color: var(--ink);
+  padding: 0.3rem 0.8rem; border: 0; border-left: 1px solid var(--ink); background: var(--sheet); cursor: pointer;
+}
+.methods button:first-child { border-left: 0; }
+.methods button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+
+/* ---------- results ---------- */
+
+.status { margin: 2rem 0 0.5rem; color: var(--soft); font-size: 0.9375rem; min-height: 1.5rem; }
+.status strong { color: var(--ink); }
+
+.results { list-style: none; margin: 0; padding: 0; max-width: 46rem; }
+.card {
+  display: grid; grid-template-columns: 3rem 1fr; gap: 0 0.75rem;
+  padding: 1.25rem 1rem 1.25rem 0;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+.results li:last-child .card { border-bottom: 1px solid var(--line); }
+.card:hover { background: var(--sheet); }
+.card:hover .title { color: var(--pink); }
+.rank { font-size: 1.75rem; font-weight: 800; line-height: 1.15; color: var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+.card:hover .rank { color: var(--ink); }
+.snippet { font: 400 1.25rem/1.45 var(--lyric); margin: 0 0 0.6rem; overflow-wrap: anywhere; }
+.title { font-weight: 700; font-size: 1.0625rem; }
+.artist { color: var(--soft); }
+.meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.25rem; font-size: 0.875rem; color: var(--soft); }
+.genre { color: var(--ink); font-weight: 600; }
+
 /* <mark> comes from the API as raw HTML, so it is styled here instead of with classes. */
-mark { background: #ffe58a; color: inherit; }
+mark {
+  background: linear-gradient(104deg, transparent 0.2em, var(--marker) 0.2em, var(--marker) calc(100% - 0.15em), transparent calc(100% - 0.15em));
+  color: inherit; padding: 0.05em 0.15em; margin: 0 -0.15em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+.pager { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; font-size: 0.9375rem; color: var(--soft); }
+.pager button {
+  font: 600 0.9375rem var(--display); color: var(--ink);
+  padding: 0.45rem 0.9rem; border: 1px solid var(--ink); border-radius: 0.375rem; background: var(--sheet); cursor: pointer;
+}
+.pager button:disabled { opacity: 0.35; cursor: default; }
+
+.empty { max-width: 34rem; margin-top: 1rem; }
+.empty h2 { font-size: 1.5rem; font-weight: 700; margin: 0 0 0.5rem; letter-spacing: -0.01em; }
+.empty p { color: var(--soft); margin: 0; }
+
+/* ---------- song page (classes for FE-02) ---------- */
+
+.back { display: inline-block; margin: 1rem 0 2rem; color: var(--soft); font-size: 0.9375rem; }
+.back:hover { color: var(--pink); }
+
+.song-head h1 {
+  font-size: clamp(2.25rem, 6.5vw, 4.25rem);
+  font-weight: 800; line-height: 1; letter-spacing: -0.03em;
+  margin: 0 0 0.5rem; overflow-wrap: anywhere;
+}
+.song-head .by { font-size: 1.375rem; margin: 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin: 1.75rem 0 0; padding: 1rem 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.facts div { min-width: 5rem; }
+.facts dt { font-size: 0.8125rem; color: var(--soft); }
+.facts dd { margin: 0; font-weight: 700; font-size: 1.0625rem; }
+.facts a { color: var(--pink); }
+
+.song-body { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: 3rem; margin-top: 2.5rem; }
+.lyrics { font: 400 1.1875rem/1.75 var(--lyric); white-space: pre-line; margin: 0; overflow-wrap: anywhere; }
+.side h2 { font-size: 1rem; font-weight: 700; margin: 0 0 0.5rem; }
+.side section { margin-bottom: 2.5rem; }
+.side ul { list-style: none; margin: 0; padding: 0; }
+.side li a { display: block; padding: 0.6rem 0; border-top: 1px solid var(--line); text-decoration: none; }
+.side li a:hover b { color: var(--pink); }
+.side li b { display: block; font-weight: 700; }
+.side li span { font-size: 0.875rem; color: var(--soft); }
+
+@media (max-width: 46rem) {
+  .song-body { grid-template-columns: 1fr; gap: 2.5rem; }
+  .card { grid-template-columns: 2rem 1fr; }
+  .rank { font-size: 1.25rem; }
+  .snippet { font-size: 1.125rem; }
+  .searchbar { flex-direction: column; }
+  .searchbar button { padding: 0.8rem; }
+  .hero h1 { margin-top: 1.5rem; }
+}

@@ -1,4 +1,3 @@
-// Made-up songs in the shape of contract 1.4. Never put real lyrics here: they are copyrighted.
 const TAGS = ['pop', 'rock', 'rap', 'rb', 'country']
 const PAGE_SIZE = 10
 
