@@ -34,7 +34,15 @@ frontend/   React app (search page and song page)
 
 ## Setup
 
-- Backend: added by task S-02.
+- Backend (Python 3.10+), from `backend/`:
+  ```
+  python -m venv .venv
+  .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+  pip install -r requirements.txt
+  uvicorn app.main:app --reload --port 8000   # http://127.0.0.1:8000/api/health
+  pytest
+  ```
+  Put new code in `backend/app/` and tests in `backend/tests/`.
 - Frontend: `cd frontend`, `npm install`, `npm run dev` → http://localhost:5173 (`/api` is proxied to `127.0.0.1:8000`).
 
 The lyrics are copyrighted. `data/` is in `.gitignore`: use the dataset for this course only and
