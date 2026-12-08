@@ -1,7 +1,7 @@
 from scripts.build_corpus import top_songs
 
-BASE = {"title": "t", "artist": "a", "year": "2000", "tag": "pop", "features": "{}", "lyrics": "la la",
-        "language": "en"}
+BASE = {"title": "t", "artist": "a", "year": "2000", "tag": "pop", "features": "{}",
+        "lyrics": "la " * 25, "language": "en"}
 
 
 def row(song_id, views, **extra):
