@@ -42,6 +42,8 @@ frontend/   React app (search page and song page)
   uvicorn app.main:app --reload --port 8000   # http://127.0.0.1:8000/api/health
   pytest
   ```
+- Search index: with `data/processed/corpus.jsonl` in place, run `python -m scripts.build_index` from `backend/`
+  (writes `data/processed/index.pkl`; run it again after the corpus or the tokenizer changes).
   Put new code in `backend/app/` and tests in `backend/tests/`.
 - Frontend: `cd frontend`, `npm install`, `npm run dev` → http://localhost:5173 (`/api` is proxied to `127.0.0.1:8000`).
 
