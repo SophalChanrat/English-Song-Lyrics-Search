@@ -20,8 +20,12 @@ index = {
 - Not stored because it is one line to derive:
   document frequency = len(postings[term]); average length = sum(doc_len.values()) / N.
 - Lyrics are not in the index; the API reads them from corpus.jsonl for the song page.
+
+Build the file once with `python -m scripts.build_index`, then read it with load_index().
 """
+import pickle
 from collections import Counter
+from pathlib import Path
 
 FIELDS = ("lyrics", "title", "artist")
 META = ("title", "artist", "year", "tag", "views")
@@ -41,3 +45,19 @@ def build_index(songs, tokenize):
                 postings.setdefault(term, {})[doc_id] = tf
     index["N"] = len(index["docs"])
     return index
+
+
+def save_index(index, path):
+    """Write the index to `path` (pickle: keeps the int doc ids and loads fast)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        pickle.dump(index, f, protocol=pickle.HIGHEST_PROTOCOL)
+    tmp.replace(path)  # an interrupted build never leaves half an index behind
+
+
+def load_index(path):
+    """Read an index written by save_index. Unpickling can run code: only load files you built yourself."""
+    with open(path, "rb") as f:
+        return pickle.load(f)
