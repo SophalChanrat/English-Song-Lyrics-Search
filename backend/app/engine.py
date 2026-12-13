@@ -7,6 +7,7 @@ import json
 import time
 from math import ceil
 
+from app.bm25 import bm25_search
 from app.boolean import boolean_search
 from app.index import load_index
 from app.tfidf import tfidf_norms, tfidf_search
@@ -34,8 +35,8 @@ class SearchEngine:
         self.index = index
         self.lyrics = lyrics
         norms = tfidf_norms(index)  # one pass over the whole index, so not once per query
-        # RK-03: add "bm25" here.
         self.rankers = {
+            "bm25": lambda q: bm25_search(index, q, tokenize),
             "boolean": lambda q: boolean_search(index, q, tokenize),
             "tfidf": lambda q: tfidf_search(index, q, tokenize, norms),
         }
@@ -51,8 +52,6 @@ class SearchEngine:
 
     def search(self, query, method="bm25", page=1):
         start = time.perf_counter()
-        if method not in self.rankers:  # only BM25 can be missing: answer with TF-IDF and say so
-            method = "tfidf"
         ranked = self.rankers[method](query)
         first = (page - 1) * PAGE_SIZE
         results = []
