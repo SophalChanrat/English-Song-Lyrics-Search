@@ -32,10 +32,11 @@ def test_search_matches_contract(client):
     assert set(body["results"][0]) == {"id", "title", "artist", "year", "tag", "rank", "score", "snippet"}
 
 
-def test_bm25_answers_with_tfidf_until_merged(client):
+def test_bm25_is_the_default(client):
     body = client.get("/api/search", params={"q": "rain"}).json()
-    assert body["method"] == "tfidf"
+    assert body["method"] == "bm25"
     assert body["total"] == 12
+    assert body["results"][0]["id"] == 12  # most rain
 
 
 def test_no_match(client):

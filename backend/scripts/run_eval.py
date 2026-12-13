@@ -12,6 +12,7 @@ from pathlib import Path
 from app.boolean import boolean_search
 from app.index import build_index
 from app.metrics import mrr, success_at_k
+from app.bm25 import bm25_search
 from app.tfidf import tfidf_norms, tfidf_search
 from scripts.make_sample import ROOT
 
@@ -37,11 +38,12 @@ def evaluate(search, queries, k=10):
 
 
 def methods(index, tok):
-    """The search methods to compare. Add BM25 here once RK-03 is merged."""
+    """The search methods to compare."""
     norms = tfidf_norms(index)
     return {
         "Boolean": lambda q: boolean_search(index, q, tok),
         "TF-IDF": lambda q: tfidf_search(index, q, tok, norms),
+        "BM25": lambda q: bm25_search(index, q, tok),
     }
 
 
