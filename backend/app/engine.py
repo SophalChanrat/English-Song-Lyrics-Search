@@ -2,31 +2,18 @@
 
 It holds the index (contract 1.3) and the lyrics in memory, so build one SearchEngine and reuse it.
 """
-import html
 import json
 import time
 from math import ceil
 
 from app.bm25 import bm25_search
 from app.boolean import boolean_search
+from app.highlight import highlight, snippet
 from app.index import load_index
 from app.tfidf import tfidf_norms, tfidf_search
 from app.tokenizer import tokenize
 
 PAGE_SIZE = 10
-SNIPPET_WORDS = 20
-
-
-def plain_snippet(lyrics, query):
-    """The first words of the song, HTML-escaped. RK-04 replaces this with the part that matches `query`."""
-    words = lyrics.split()
-    text = " ".join(words[:SNIPPET_WORDS])
-    return html.escape(text + ("..." if len(words) > SNIPPET_WORDS else ""))
-
-
-def plain_lyrics_html(lyrics, query):
-    """The whole lyrics, HTML-escaped. RK-04 replaces this to add <mark> around the words of `query`."""
-    return html.escape(lyrics)
 
 
 class SearchEngine:
@@ -60,7 +47,7 @@ class SearchEngine:
             results.append({
                 "id": doc_id, "title": doc["title"], "artist": doc["artist"], "year": doc["year"],
                 "tag": doc["tag"], "rank": rank, "score": round(score, 4),
-                "snippet": plain_snippet(self.lyrics[doc_id], query),
+                "snippet": snippet(self.lyrics[doc_id], query),
             })
         return {
             "query": query, "method": method, "total": len(ranked), "page": page,
@@ -73,4 +60,4 @@ class SearchEngine:
         doc = self.index["docs"].get(doc_id)
         if doc is None:
             return None
-        return {"id": doc_id, **doc, "lyrics_html": plain_lyrics_html(self.lyrics[doc_id], query)}
+        return {"id": doc_id, **doc, "lyrics_html": highlight(self.lyrics[doc_id], query)}

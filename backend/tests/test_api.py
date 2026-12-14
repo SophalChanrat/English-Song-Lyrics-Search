@@ -53,9 +53,9 @@ def test_bad_requests(client, params):
 def test_song_and_escaping(client):
     body = client.get("/api/song/99", params={"q": "sunshine"}).json()
     assert set(body) == {"id", "title", "artist", "year", "tag", "views", "lyrics_html"}
-    assert body["lyrics_html"] == "&lt;script&gt;alert(1)&lt;/script&gt; sunshine &amp; shadows"
+    assert body["lyrics_html"] == "&lt;script&gt;alert(1)&lt;/script&gt; <mark>sunshine</mark> &amp; shadows"
     snippet = client.get("/api/search", params={"q": "sunshine"}).json()["results"][0]["snippet"]
-    assert "<" not in snippet
+    assert snippet == body["lyrics_html"]  # shorter than a snippet, so shown whole
 
 
 def test_unknown_song(client):
