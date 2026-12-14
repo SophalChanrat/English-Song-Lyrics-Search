@@ -16,3 +16,14 @@ def test_drops_other_language_old_year_short_lyrics_translation_bad_number():
     assert to_record({**ROW, "lyrics": "[Instrumental]"}) is None
     assert to_record({**ROW, "artist": "Genius English Translations"}) is None
     assert to_record({**ROW, "views": ""}) is None
+
+
+def test_strips_title_lyrics_prefix_from_artist():
+    # QA-01: 229 corpus artists look like this in the Genius CSV
+    assert to_record({**ROW, "artist": "My Shot Lyrics - Lin-Manuel Miranda & Anthony Ramos"})["artist"] == \
+        "Lin-Manuel Miranda & Anthony Ramos"
+    assert to_record({**ROW, "artist": "Lyrics Born"})["artist"] == "Lyrics Born"  # a real artist name
+
+
+def test_drops_song_without_title():
+    assert to_record({**ROW, "title": " \u200b"}) is None

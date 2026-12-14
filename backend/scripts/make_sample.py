@@ -24,9 +24,9 @@ def to_record(row):
     if row["language"] != "en" or not 1960 <= year <= 2024 or is_translation(row["artist"]):
         return None
     lyrics = clean_lyrics(row["lyrics"])
-    if too_short(lyrics):
+    if too_short(lyrics) or not clean_text(row["title"]):  # 2 songs have no title left: nothing to show on the card
         return None
-    return {"id": song_id, "title": clean_text(row["title"]), "artist": clean_text(row["artist"]),
+    return {"id": song_id, "title": clean_text(row["title"]), "artist": clean_text(row["artist"]).split(" Lyrics - ", 1)[-1],  # "My Shot Lyrics - Lin-Manuel Miranda"
             "year": year, "tag": row["tag"], "views": views, "lyrics": lyrics}
 
 
