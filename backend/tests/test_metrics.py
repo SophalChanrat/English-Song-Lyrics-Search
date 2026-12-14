@@ -31,3 +31,16 @@ def test_empty_runs():
     assert mrr([]) == 0.0
     assert success_at_k([], k=10) == 0.0
 
+
+
+def test_ndcg_worked_example():
+    from math import log2
+
+    from app.metrics import ndcg_at_k
+    # correct song at rank 1 -> 1/log2(2) = 1
+    # correct song at rank 2 -> 1/log2(3) = 0.631
+    # correct song missing   -> 0
+    runs = [([1, 2, 3], 1), ([4, 5, 6], 5), ([7, 8], 99)]
+    assert ndcg_at_k(runs, k=10) == pytest.approx((1 + 1 / log2(3) + 0) / 3)
+    assert ndcg_at_k(runs, k=1) == pytest.approx(1 / 3)       # rank 2 is outside the top 1
+    assert ndcg_at_k([], k=10) == 0.0
