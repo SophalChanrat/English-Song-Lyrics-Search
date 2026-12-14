@@ -39,10 +39,17 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/api/info")
+def info(engine: SearchEngine = Depends(get_engine)):
+    return {"songs": engine.index["N"], "genres": engine.genres()}
+
+
 @app.get("/api/search")
 def search(q: str = Query(max_length=500), method: Literal["bm25", "tfidf", "boolean"] = "bm25",
-           page: int = Query(1, ge=1), engine: SearchEngine = Depends(get_engine)):
-    return engine.search(q, method, page)
+           page: int = Query(1, ge=1), genre: str | None = Query(None, max_length=40),
+           year_from: int | None = Query(None, ge=1900, le=2100), year_to: int | None = Query(None, ge=1900, le=2100),
+           engine: SearchEngine = Depends(get_engine)):
+    return engine.search(q, method, page, genre, year_from, year_to)
 
 
 @app.get("/api/song/{song_id}")
