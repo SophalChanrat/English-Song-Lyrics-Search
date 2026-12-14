@@ -1,10 +1,6 @@
 import pytest
 
-from scripts.run_eval import evaluate, to_markdown, tokenize
-
-
-def test_tokenize():
-    assert tokenize("I'm on my way, Baby!") == ["i'm", "on", "my", "way", "baby"]
+from scripts.run_eval import evaluate, to_markdown
 
 
 def fake_search(query):
@@ -22,7 +18,8 @@ QUERIES = [
 def test_evaluate_worked_example():
     r = evaluate(fake_search, QUERIES, k=1)
     assert r["mrr"] == pytest.approx((1 + 0.5 + 0) / 3)
-    assert r["success"] == pytest.approx(1 / 3)          # only the first query has its song at rank 1
+    assert r["recall"] == pytest.approx(1 / 3)           # only the first query has its song at rank 1
+    assert r["ndcg"] == pytest.approx(1 / 3)             # rank 1 -> 1/log2(2) = 1; the rest is outside the top 1
     assert r["mrr_exact"] == 1.0
     assert r["mrr_changed"] == 0.5
     assert r["mrr_missing"] == 0.0
@@ -31,16 +28,16 @@ def test_evaluate_worked_example():
 def test_evaluate_with_real_boolean(tiny_index):
     from app.boolean import boolean_search
     queries = [{"query": "love night", "song_id": 1, "type": "exact"},
-            {"query": "rain", "song_id": 2, "type": "missing"},
-            {"query": "love umbrella", "song_id": 1, "type": "changed"}]   # AND fails: no "umbrella"
-    r = evaluate(lambda q: boolean_search(tiny_index, q, tokenize), queries)
+               {"query": "rain", "song_id": 2, "type": "missing"},
+               {"query": "love umbrella", "song_id": 1, "type": "changed"}]   # AND fails: no "umbrella"
+    r = evaluate(lambda q: boolean_search(tiny_index, q, str.split), queries)
     assert r["mrr_exact"] == 1.0
     assert r["mrr_missing"] == 1.0
     assert r["mrr_changed"] == 0.0
 
 
 def test_to_markdown():
-    r = {"mrr": 0.5, "success": 0.75, "mrr_exact": 1.0, "mrr_changed": 0.25, "mrr_missing": 0.25}
+    r = {"mrr": 0.5, "recall": 0.75, "ndcg": 0.6, "mrr_exact": 1.0, "mrr_changed": 0.25, "mrr_missing": 0.25}
     md = to_markdown({"Boolean": r}, 20000, 30)
-    assert "| Boolean | 0.500 | 0.750 | 1.000 | 0.250 | 0.250 |" in md
+    assert "| Boolean | 0.500 | 0.750 | 0.600 | 1.000 | 0.250 | 0.250 |" in md
     assert "20,000 songs" in md
