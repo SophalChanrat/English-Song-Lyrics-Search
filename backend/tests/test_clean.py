@@ -36,3 +36,30 @@ def test_merge_copies_keeps_most_viewed_per_title_and_artist():
     kept, merged = merge_copies(songs)
     assert [s["id"] for s in kept] == [1, 3]
     assert [(d["id"], k["id"]) for d, k in merged] == [(2, 1)]
+
+
+def test_clean_lyrics_drops_round_bracket_labels_split_labels_and_genius_note():
+    text = "Lyrics from Snippets\n\n(Chorus)\nHey\n[ELDER GRANT/\nELDER CROSS]\nOh (Chorus until end)\n(not a label)"
+    assert clean_lyrics(text) == "Hey\n\nOh\n(not a label)"
+    assert clean_lyrics("I sing lyrics from my heart") == "I sing lyrics from my heart"  # only a first-line note
+    assert clean_lyrics("Hey\n[Got this drank\nin my cup]") == "Hey\n[Got this drank\nin my cup]"  # sung backing vocals
+
+
+def test_base_title_strips_trailing_version():
+    assert base_title("Irreplaceable Rap Version") == "irreplaceable rap"
+    assert base_title("Shawty in Love Version 1") == "shawty in love version 1"  # "version" must end the title
+    assert base_title("A Different Version of Me") == "a different version of me"
+
+
+def test_merge_copies_by_lead_artist_and_title_prefix():
+    songs = [{"id": 1, "title": "bad guy", "artist": "Billie Eilish"},
+             {"id": 2, "title": "bad guy", "artist": "Billie Eilish & Justin Bieber"},
+             {"id": 3, "title": "Shape of You Stormzy Remix", "artist": "Ed Sheeran"},   # more viewed than the original
+             {"id": 4, "title": "Shape of You", "artist": "Ed Sheeran"},
+             {"id": 5, "title": "Sweet Dreams", "artist": "Eurythmics"},
+             {"id": 6, "title": "Sweet Dreams", "artist": "Marilyn Manson"},            # a cover: kept
+             {"id": 7, "title": "Hello Kitty", "artist": "Avril Lavigne"},             # not a copy: never shortened
+             {"id": 8, "title": "Hello", "artist": "Avril Lavigne"}]
+    kept, merged = merge_copies(songs)
+    assert [s["id"] for s in kept] == [1, 3, 5, 6, 7, 8]
+    assert [(d["id"], k["id"]) for d, k in merged] == [(2, 1), (4, 3)]
