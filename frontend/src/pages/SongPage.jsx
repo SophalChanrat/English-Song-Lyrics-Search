@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getSong } from '../api.js'
+import ErrorMessage from '../components/ErrorMessage.jsx'
 
 const GENRE_NAMES = { pop: 'Pop', rap: 'Hip-hop', rock: 'Rock', rb: 'R&B', country: 'Country', misc: 'Other' }
 
@@ -13,17 +14,19 @@ export default function SongPage() {
   // undefined = loading, null = not found
   const [song, setSong] = useState(undefined)
   const [error, setError] = useState(null)
+  const [attempt, setAttempt] = useState(0) // "Try again" adds 1 to repeat the request
 
   useEffect(() => {
     setSong(undefined)
     setError(null)
+    if (!/^\d+$/.test(id)) return setSong(null) // ids are numbers, so /song/abc cannot exist
     let stale = false
     getSong(id, q).then(
       (s) => !stale && setSong(s),
       (e) => !stale && setError(e.message),
     )
     return () => { stale = true }
-  }, [id, q])
+  }, [id, q, attempt])
 
   useEffect(() => {
     if (!song) return
@@ -51,8 +54,15 @@ export default function SongPage() {
           {q ? 'Back to results' : 'Back to search'}
         </Link>
 
-        {error && <p className="status" role="alert">{error}</p>}
-        {song === undefined && !error && <p className="status" aria-live="polite">Loading…</p>}
+        {error && (
+          <ErrorMessage title="The song did not load" detail={error} onRetry={() => setAttempt(attempt + 1)} />
+        )}
+        {song === undefined && !error && (
+          <div className="skeleton" role="status" aria-label="Loading the song">
+            <div className="song"><i /><i /></div>
+            <div><i /><i /><i /><i /><i /></div>
+          </div>
+        )}
 
         {song === null && (
           <div className="empty">

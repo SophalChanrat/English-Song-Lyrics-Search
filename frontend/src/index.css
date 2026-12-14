@@ -97,7 +97,7 @@ a { color: inherit; }
   display: grid; grid-template-columns: 3rem 1fr; gap: 0 0.75rem;
   padding: 1.25rem 1rem 1.25rem 0;
   border-top: 1px solid var(--line);
-  text-decoration: none;
+  text-decoration: none; overflow-wrap: anywhere;
 }
 .results li:last-child .card { border-bottom: 1px solid var(--line); }
 .card:hover { background: var(--sheet); }
@@ -124,9 +124,30 @@ mark {
 }
 .pager button:disabled { opacity: 0.35; cursor: default; }
 
-.empty { max-width: 34rem; margin-top: 1rem; }
+.empty { max-width: 34rem; margin-top: 1rem; overflow-wrap: anywhere; }
 .empty h2 { font-size: 1.5rem; font-weight: 700; margin: 0 0 0.5rem; letter-spacing: -0.01em; }
 .empty p { color: var(--soft); margin: 0; }
+.empty .detail { margin-top: 1rem; font-size: 0.875rem; }
+.action {
+  font: 600 0.9375rem var(--display); color: var(--sheet);
+  margin-top: 1.25rem; padding: 0.6rem 1.1rem;
+  border: 0; border-radius: 0.375rem; background: var(--ink); cursor: pointer;
+}
+.action:hover { background: var(--pink); }
+
+/* ---------- loading ---------- */
+
+/* Appears after 0.2s, so a fast answer does not flash grey bars. */
+.skeleton { animation: appear 0.3s 0.2s both; }
+.skeleton div { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.skeleton i { display: block; height: 1rem; margin-bottom: 0.75rem; border-radius: 0.25rem; background: var(--line); animation: pulse 1.4s ease-in-out infinite; }
+.skeleton i:nth-child(even) { width: 80%; }
+.skeleton i:last-child { width: 45%; }
+.skeleton .song { border-top: 0; padding-top: 0; }
+.skeleton .song i:first-child { width: 70%; height: 3rem; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } }
 
 /* ---------- song page (classes for FE-02) ---------- */
 
@@ -163,4 +184,10 @@ mark {
   .searchbar { flex-direction: column; }
   .searchbar button { padding: 0.8rem; }
   .hero h1 { margin-top: 1.5rem; }
+  /* Finger-sized buttons, at least 44px tall. */
+  .methods { display: flex; width: 100%; }
+  .methods button { flex: 1; min-height: 2.75rem; }
+  .examples button { min-height: 2.75rem; margin-bottom: 0; }
+  .pager { justify-content: space-between; }
+  .pager button, .action { min-height: 2.75rem; }
 }

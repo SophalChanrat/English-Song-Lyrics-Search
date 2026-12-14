@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { searchSongs } from '../api.js'
+import ErrorMessage from '../components/ErrorMessage.jsx'
 
 const METHODS = [
   ['bm25', 'BM25'],
@@ -14,12 +15,14 @@ export default function SearchPage() {
   // Search state lives in the URL so "back" from a song page restores the results.
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
-  const method = params.get('method') ?? 'bm25'
-  const page = Number(params.get('page')) || 1
+  // A hand-edited URL may hold an unknown method or page, which the API rejects: use the defaults instead.
+  const method = METHODS.some(([value]) => value === params.get('method')) ? params.get('method') : 'bm25'
+  const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1)
 
   const [input, setInput] = useState(q)
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
+  const [attempt, setAttempt] = useState(0) // "Try again" adds 1 to repeat the search
 
   useEffect(() => setInput(q), [q])
 
@@ -33,7 +36,7 @@ export default function SearchPage() {
       (e) => !stale && setError(e.message),
     )
     return () => { stale = true }
-  }, [q, method, page])
+  }, [q, method, page, attempt])
 
   const go = (changes) => setParams({ q, method, page: 1, ...changes })
   const turnPage = (p) => { go({ page: p }); scrollTo(0, 0) }
@@ -64,6 +67,7 @@ export default function SearchPage() {
             type="search"
             autoComplete="off"
             autoFocus
+            maxLength={500}
             aria-label="Lyrics, title or artist"
             placeholder="a line you remember…"
             value={input}
@@ -94,10 +98,19 @@ export default function SearchPage() {
         )}
 
         <p className="status" aria-live="polite">
-          {error && <span role="alert">{error}</span>}
           {q && !data && !error && 'Searching…'}
           {data && <><strong>{data.total.toLocaleString()}</strong> {data.total === 1 ? 'song' : 'songs'} in {data.took_ms} ms</>}
         </p>
+
+        {q && !data && !error && (
+          <div className="skeleton results" aria-hidden="true">
+            {[1, 2, 3, 4].map((n) => <div key={n}><i /><i /><i /></div>)}
+          </div>
+        )}
+
+        {error && (
+          <ErrorMessage title="The search did not work" detail={error} onRetry={() => setAttempt(attempt + 1)} />
+        )}
 
         {data && (
           <ol className="results">
@@ -109,6 +122,13 @@ export default function SearchPage() {
                     ? 'Boolean search needs every word to be in the song. Try fewer words, or switch to BM25.'
                     : 'Check the spelling or use fewer words.'}
                 </p>
+              </li>
+            )}
+            {data.total > 0 && data.results.length === 0 && (
+              <li className="empty">
+                <h2>There is no page {page}</h2>
+                <p>This search has {data.pages} {data.pages === 1 ? 'page' : 'pages'} of results.</p>
+                <button type="button" className="action" onClick={() => turnPage(1)}>Go to the first page</button>
               </li>
             )}
             {data.results.map((r) => (
@@ -131,7 +151,7 @@ export default function SearchPage() {
           </ol>
         )}
 
-        {data?.pages > 1 && (
+        {data?.pages > 1 && data.results.length > 0 && (
           <nav className="pager" aria-label="Result pages">
             <button type="button" disabled={page <= 1} onClick={() => turnPage(page - 1)}>Previous</button>
             <span>Page {data.page} of {data.pages}</span>
