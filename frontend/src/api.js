@@ -11,3 +11,10 @@ export async function getSong(id, q) {
   if (!res.ok) throw new Error(`Could not load the song (${res.status})`)
   return res.json()
 }
+
+// { songs, genres } for the top bar and the genre filter.
+export async function getInfo() {
+  const res = await fetch('/api/info')
+  if (!res.ok) throw new Error(`Could not load the song count (${res.status})`)
+  return res.json()
+}

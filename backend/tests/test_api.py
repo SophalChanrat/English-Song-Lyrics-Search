@@ -25,11 +25,11 @@ def client():
 
 def test_search_matches_contract(client):
     body = client.get("/api/search", params={"q": "rain", "method": "boolean", "page": 2}).json()
-    assert set(body) == {"query", "method", "total", "page", "pages", "took_ms", "results"}
+    assert set(body) == {"query", "corrected_query", "method", "total", "page", "pages", "took_ms", "results"}
     assert (body["query"], body["method"], body["total"], body["page"], body["pages"]) == ("rain", "boolean", 12, 2, 2)
     assert [r["rank"] for r in body["results"]] == [11, 12]
     assert [r["id"] for r in body["results"]] == [2, 1]  # Boolean orders by views
-    assert set(body["results"][0]) == {"id", "title", "artist", "year", "tag", "rank", "score", "snippet"}
+    assert set(body["results"][0]) == {"id", "title", "artist", "year", "tag", "views", "rank", "score", "snippet"}
 
 
 def test_bm25_is_the_default(client):
@@ -45,14 +45,17 @@ def test_no_match(client):
 
 
 @pytest.mark.parametrize("params", [{}, {"q": "rain", "method": "x"}, {"q": "rain", "page": 0},
-                                    {"q": "a" * 501}])
+                                    {"q": "a" * 501}, {"q": "rain", "year_from": "x"},
+                                    {"q": "rain", "year_to": 1800}, {"q": "rain", "genre": "g" * 41}])
 def test_bad_requests(client, params):
     assert client.get("/api/search", params=params).status_code == 422
 
 
 def test_song_and_escaping(client):
     body = client.get("/api/song/99", params={"q": "sunshine"}).json()
-    assert set(body) == {"id", "title", "artist", "year", "tag", "views", "lyrics_html"}
+    assert set(body) == {"id", "title", "artist", "year", "tag", "views", "lyrics_html",
+                         "genius_url", "more_by_artist", "similar"}
+    assert body["genius_url"] == "https://genius.com/songs/99"
     assert body["lyrics_html"] == "&lt;script&gt;alert(1)&lt;/script&gt; <mark>sunshine</mark> &amp; shadows"
     snippet = client.get("/api/search", params={"q": "sunshine"}).json()["results"][0]["snippet"]
     assert snippet == body["lyrics_html"]  # shorter than a snippet, so shown whole
@@ -70,6 +73,11 @@ def test_from_files(tmp_path):
     save_index(build_index(SONGS[:2], tokenize), path)
     with pytest.raises(ValueError):
         SearchEngine.from_files(path, corpus)
+    old = build_index(SONGS, tokenize)
+    del old["vocab"]  # an index built before spelling correction
+    save_index(old, path)
+    with pytest.raises(ValueError, match="build_index"):
+        SearchEngine.from_files(path, corpus)
 
 
 def test_missing_data_gives_503(monkeypatch, tmp_path):
@@ -78,3 +86,39 @@ def test_missing_data_gives_503(monkeypatch, tmp_path):
     response = TestClient(main.app).get("/api/search", params={"q": "rain"})
     main.load_engine.cache_clear()
     assert response.status_code == 503
+
+
+def test_info(client):
+    assert client.get("/api/info").json() == {"songs": 13, "genres": ["pop", "rock"]}
+
+
+def test_genre_and_year_filters(client):
+    assert client.get("/api/search", params={"q": "sunshine rain", "genre": "rock"}).json()["total"] == 1
+    assert client.get("/api/search", params={"q": "sunshine rain", "genre": "pop"}).json()["total"] == 12
+    assert client.get("/api/search", params={"q": "sunshine", "year_from": 2016}).json()["total"] == 0
+    assert client.get("/api/search", params={"q": "sunshine", "year_from": 2010, "year_to": 2015}).json()["total"] == 1
+
+
+def test_spelling_correction(client):
+    body = client.get("/api/search", params={"q": "sunshyne"}).json()
+    assert body["corrected_query"] is None  # in one song only, so not offered as a fix
+    body = client.get("/api/search", params={"q": "fallinf"}).json()
+    assert (body["corrected_query"], body["total"]) == ("falling", 12)
+    assert "<mark>falling</mark>" in body["results"][0]["snippet"]
+    assert client.get("/api/search", params={"q": "rain"}).json()["corrected_query"] is None
+
+
+def test_more_by_artist_and_similar():
+    songs = [{"id": 1, "title": "Ocean", "artist": "Blue", "year": 2000, "tag": "pop", "views": 5,
+              "lyrics": "ocean waves crash against the lighthouse"},
+             {"id": 2, "title": "Shore", "artist": "Blue", "year": 2001, "tag": "pop", "views": 9,
+              "lyrics": "ocean waves and lighthouse light"},
+             {"id": 3, "title": "Harbor", "artist": "Red", "year": 2002, "tag": "rock", "views": 1,
+              "lyrics": "lighthouse waves over the harbor"},
+             {"id": 4, "title": "Desert", "artist": "Red", "year": 2003, "tag": "rock", "views": 2,
+              "lyrics": "sand and sun and dry wind"}]
+    engine = SearchEngine(build_index(songs, tokenize), {s["id"]: s["lyrics"] for s in songs})
+    song = engine.song(1)
+    assert [s["id"] for s in song["more_by_artist"]] == [2]
+    assert [s["id"] for s in song["similar"]] == [3]  # shares words; song 2 is by the same artist
+    assert set(song["similar"][0]) == {"id", "title", "artist", "year", "tag", "views"}

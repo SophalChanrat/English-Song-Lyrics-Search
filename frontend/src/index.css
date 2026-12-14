@@ -36,6 +36,7 @@ a { color: inherit; }
 .top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; }
 .brand { font-weight: 800; font-size: 1.125rem; letter-spacing: -0.01em; text-decoration: none; }
 .brand span { color: var(--pink); }
+.count { color: var(--soft); font-size: 0.875rem; }
 
 /* ---------- search ---------- */
 
@@ -78,6 +79,12 @@ a { color: inherit; }
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem;
   margin-top: 1.25rem; font-size: 0.9375rem; color: var(--soft);
 }
+.controls label { display: inline-flex; align-items: center; gap: 0.5rem; }
+.controls select, .controls input {
+  font: inherit; color: var(--ink);
+  padding: 0.3rem 0.5rem; border: 1px solid var(--line); border-radius: 0.375rem; background: var(--sheet);
+}
+.controls input { width: 5rem; }
 
 .methods { display: inline-flex; border: 1px solid var(--ink); border-radius: 0.375rem; overflow: hidden; }
 .methods button {
@@ -189,5 +196,5 @@ mark {
   .methods button { flex: 1; min-height: 2.75rem; }
   .examples button { min-height: 2.75rem; margin-bottom: 0; }
   .pager { justify-content: space-between; }
-  .pager button, .action { min-height: 2.75rem; }
+  .pager button, .action, .controls select, .controls input { min-height: 2.75rem; }
 }
