@@ -1,7 +1,7 @@
 import { mockSearch, mockSong } from './mock.js'
 
-// FE-03: set to false once API-01 is live.
-const USE_MOCK = true
+// true = fake data from mock.js, for working on the frontend without the backend.
+const USE_MOCK = false
 
 export async function searchSongs(q, method, page) {
   if (USE_MOCK) return mockSearch(q, method, page)
